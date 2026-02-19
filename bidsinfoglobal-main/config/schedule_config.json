@@ -1,0 +1,9 @@
+{
+    "india": {
+        "folder": "scripts/Indian-Scripts",
+        "timezone": "Asia/Kolkata",
+        "schedule": "5 0 * * *",
+        "enabled": true,
+        "description": "Indian scripts with execution order - runs at 12:05 AM IST daily"
+    }
+}

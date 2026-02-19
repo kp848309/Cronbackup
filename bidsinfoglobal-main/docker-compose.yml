@@ -1,0 +1,78 @@
+# BidsInfoGlobal Scripts Docker Compose
+#
+# Quick Configuration Options:
+# 1. Change DEFAULT_SCRIPT in environment section to: all, india, watch, etc.
+# 2. Or modify the command line directly below
+# 3. Available options: india, all, watch, mfa, europe, asia, etc.
+#
+services:
+  script-runner:
+    build: .
+    container_name: script-runner
+    network_mode: "host"
+    volumes:
+      - ./cron_logs:/app/cron_logs
+      - ./logs:/app/logs
+      - ./jsonfile:/app/jsonfile
+      - ./push_logs:/app/push_logs
+      - ./scripts/archive:/app/scripts/archive
+      - ./config:/app/config
+      # Development: mount source code for live changes
+      - ./scripts:/app/scripts
+      - ./entrypoint.sh:/app/entrypoint.sh
+      - ./requirements.txt:/app/requirements.txt
+      - ./file_watcher.py:/app/file_watcher.py
+    environment:
+      - PYTHONUNBUFFERED=1
+      - WATCH_MODE=true
+      - DEVELOPMENT_MODE=true
+      # Uncomment and set to change default behavior:
+      # - DEFAULT_SCRIPT=all        # Run all scripts then watch
+      # - DEFAULT_SCRIPT=watch      # Only watch mode (no initial run)
+    # Run India scripts by default, then start file watcher
+    command: ["/app/entrypoint.sh", "india"]
+    # Alternative options (uncomment one of these instead):
+    # command: ["/app/entrypoint.sh", "all"]        # Run all scripts then watch
+    # command: ["/app/entrypoint.sh", "watch"]      # Only watch mode (no initial run)
+    restart: unless-stopped
+    # Health check - monitoring cron process instead of file_watcher
+    healthcheck:
+      test: ["CMD", "pgrep", "-f", "cron"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  logs-api:
+    build:
+      context: ./logs-api
+    container_name: logs-api
+    volumes:
+      - ./cron_logs:/app/cron_logs:ro
+      - ./logs:/app/logs:ro
+      - ./scripts:/app/scripts:ro
+    ports:
+      - "8080:8080"
+    depends_on:
+      - script-runner
+    environment:
+      - LOGS_API_KEY=bids-logs-2025-docker
+      - LOGS_BASE=/app/cron_logs
+    restart: unless-stopped
+
+  cron-monitor:
+    build: .
+    container_name: cron-monitor
+    volumes:
+      - ./cron_logs:/app/cron_logs:ro
+      - ./config:/app/config:ro
+      - ./cron_dashboard.html:/app/cron_dashboard.html:ro
+      - ./cron_monitor.py:/app/cron_monitor.py:ro
+      - ./cron_api.py:/app/cron_api.py:ro
+    ports:
+      - "8081:8081"
+    depends_on:
+      - script-runner
+    environment:
+      - PYTHONPATH=/app
+    entrypoint: ["python", "/app/cron_api.py"]
+    restart: unless-stopped

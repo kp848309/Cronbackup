@@ -1,0 +1,104 @@
+name: Multi-Server Deploy
+
+on:
+  push:
+    branches:
+      [kvm-2-server-config, kvm-4-server-config, dedicated-server-config]
+  workflow_dispatch:
+
+jobs:
+  deploy-kvm-2:
+    if: github.ref == 'refs/heads/kvm-2-server-config'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Deploy to KVM-2 Server
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.KVM2_SERVER_HOST }}
+          username: ${{ secrets.KVM2_SERVER_USERNAME }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          port: ${{ secrets.KVM2_SERVER_PORT }}
+          command_timeout: 25m
+          script: |
+            # Setup repository if it doesn't exist
+            if [ ! -d "/root/bidsinfoglobal-main" ]; then
+              cd /root
+              git clone git@github.com:bidsinfoglobal/bidsinfoglobal-main.git bidsinfoglobal-main
+              cd bidsinfoglobal-main
+              git checkout kvm-2-server-config
+            fi
+
+            # Pull latest changes
+            cd /root/bidsinfoglobal-main
+            git fetch origin
+            git reset --hard origin/kvm-2-server-config
+
+            # Run deployment
+            chmod +x deployment/deploy.sh
+            ./deployment/deploy.sh
+
+  deploy-kvm-4:
+    if: github.ref == 'refs/heads/kvm-4-server-config'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Deploy to KVM-4 Server
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.KVM4_SERVER_HOST }}
+          username: ${{ secrets.KVM4_SERVER_USERNAME }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          port: ${{ secrets.KVM4_SERVER_PORT }}
+          command_timeout: 25m
+          script: |
+            # Setup repository if it doesn't exist
+            if [ ! -d "/root/bidsinfoglobal-main" ]; then
+              cd /root
+              git clone git@github.com:bidsinfoglobal/bidsinfoglobal-main.git bidsinfoglobal-main
+              cd bidsinfoglobal-main
+              git checkout kvm-4-server-config
+            fi
+
+            # Pull latest changes
+            cd /root/bidsinfoglobal-main
+            git fetch origin
+            git reset --hard origin/kvm-4-server-config
+
+            # Run deployment
+            chmod +x deployment/deploy.sh
+            ./deployment/deploy.sh
+
+  deploy-dedicated:
+    if: github.ref == 'refs/heads/dedicated-server-config'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Deploy to Dedicated Server
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.DEDICATED_SERVER_HOST }}
+          username: ${{ secrets.DEDICATED_SERVER_USERNAME }}
+          key: ${{ secrets.DEDICATED_SERVER_SSH_KEY }}
+          port: ${{ secrets.DEDICATED_SERVER_PORT }}
+          command_timeout: 25m
+          script: |
+            # Setup repository if it doesn't exist
+            if [ ! -d "/root/bidsinfoglobal-main" ]; then
+              cd /root
+              git clone git@github.com:bidsinfoglobal/bidsinfoglobal-main.git bidsinfoglobal-main
+              cd bidsinfoglobal-main
+              git checkout dedicated-server-config
+            fi
+
+            # Pull latest changes
+            cd /root/bidsinfoglobal-main
+            git fetch origin
+            git reset --hard origin/dedicated-server-config
+
+            # Run deployment
+            chmod +x deployment/deploy.sh
+            ./deployment/deploy.sh

@@ -1,0 +1,7 @@
+/cron_logs
+/logs
+/jsonfile
+/push_logs
+/scripts/archive
+/bidsinfoglobal/__pycache__
+/bidsinfoglobal/.token_cache.json

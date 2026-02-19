@@ -1,0 +1,12 @@
+{
+    "india": {
+        "folder": "scripts/INDIA-main",
+        "timezone": "Asia/Kolkata",
+        "schedule": "5 0 * * *"
+    },
+    "europe": {
+        "folder": "scripts/Europe",
+        "timezone": "Europe/London",
+        "schedule": "5 12 * * *"
+    }
+}

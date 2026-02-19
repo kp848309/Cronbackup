@@ -1,0 +1,626 @@
+{
+    "version": "1.0",
+    "description": "Script execution order and configuration for Indian tender scrapers",
+    "execution_order": [
+        {
+            "order": 1,
+            "script_name": "TD_state_cppp.py",
+            "display_name": "TD_StateCppp",
+            "enabled": true,
+            "priority": "high",
+            "category": "cppp"
+        },
+        {
+            "order": 2,
+            "script_name": "TD_central_cppp.py",
+            "display_name": "TD_CentralCppp",
+            "enabled": true,
+            "priority": "high",
+            "category": "cppp"
+        },
+        {
+            "order": 3,
+            "script_name": "TD_gem_cppp.py",
+            "display_name": "TD_Gem_Cppp",
+            "enabled": true,
+            "priority": "high",
+            "category": "cppp"
+        },
+        {
+            "order": 4,
+            "script_name": "TD_GCPPP_Tenders.py",
+            "display_name": "TD_GCPPP",
+            "enabled": true,
+            "priority": "high",
+            "category": "cppp"
+        },
+        {
+            "order": 5,
+            "script_name": "TD_BKauctions_IN.py",
+            "display_name": "TD_BKauctions_IN",
+            "enabled": true,
+            "priority": "high",
+            "category": "auction"
+        },
+        {
+            "order": 6,
+            "script_name": "TD_WBTenders.py",
+            "display_name": "TD_WB",
+            "enabled": true,
+            "priority": "medium",
+            "category": "state"
+        },
+        {
+            "order": 7,
+            "script_name": "TD_WBPHED.py",
+            "display_name": "TD_WB_PHED",
+            "enabled": true,
+            "priority": "medium",
+            "category": "state"
+        },
+
+        {
+            "order": 9,
+            "script_name": "TD_Jammu&Kashmir_Tenders.py",
+            "display_name": "TD_JK_Alt",
+            "enabled": true,
+            "priority": "medium",
+            "category": "state"
+        },
+        {
+            "order": 10,
+            "script_name": "TD_Maharashtra_Tenders.py",
+            "display_name": "TD_MAHA",
+            "enabled": true,
+            "priority": "medium",
+            "category": "state"
+        },
+        {
+            "order": 11,
+            "script_name": "TD_UttarPradesh_Tenders.py",
+            "display_name": "TD_UP",
+            "enabled": true,
+            "priority": "medium",
+            "category": "state"
+        },
+        {
+            "order": 12,
+            "script_name": "TD_TamilNadu_Tenders.py",
+            "display_name": "TD_TN",
+            "enabled": true,
+            "priority": "medium",
+            "category": "state"
+        },
+        {
+            "order": 13,
+            "script_name": "TD_Kerala_Tenders.py",
+            "display_name": "TD_KERALA",
+            "enabled": true,
+            "priority": "medium",
+            "category": "state"
+        },
+        {
+            "order": 14,
+            "script_name": "TD_Rajasthan_Tenders.py",
+            "display_name": "TD_RAJASTHAN",
+            "enabled": true,
+            "priority": "medium",
+            "category": "state"
+        },
+        {
+            "order": 15,
+            "script_name": "TD_rj_cppp.py",
+            "display_name": "TD_RAJASTHAN_CPPP",
+            "enabled": true,
+            "priority": "medium",
+            "category": "cppp"
+        },
+        {
+            "order": 16,
+            "script_name": "TD_MadhyaPradesh_Tenders.py",
+            "display_name": "TD_MP",
+            "enabled": true,
+            "priority": "medium",
+            "category": "state"
+        },
+        {
+            "order": 17,
+            "script_name": "TD_BHTenders_IND.py",
+            "display_name": "TD_BH",
+            "enabled": true,
+            "priority": "medium",
+            "category": "state"
+        },
+        {
+            "order": 18,
+            "script_name": "TD_Haryana_Tenders.py",
+            "display_name": "TD_HARYANA",
+            "enabled": true,
+            "priority": "medium",
+            "category": "state"
+        },
+        {
+            "order": 19,
+            "script_name": "TD_APTENDERS_IND.py",
+            "display_name": "TD_AP",
+            "enabled": true,
+            "priority": "medium",
+            "category": "state"
+        },
+        {
+            "order": 20,
+            "script_name": "TD_HimachalPradesh_Tenders.py",
+            "display_name": "TD_HP",
+            "enabled": true,
+            "priority": "medium",
+            "category": "state"
+        },
+        {
+            "order": 21,
+            "script_name": "TD_Punjab_Tenders.py",
+            "display_name": "TD_PUNJAB",
+            "enabled": true,
+            "priority": "medium",
+            "category": "state"
+        },
+        {
+            "order": 22,
+            "script_name": "TD_Jharkhand_Tenders.py",
+            "display_name": "TD_JHARKHAND",
+            "enabled": true,
+            "priority": "medium",
+            "category": "state"
+        },
+        {
+            "order": 23,
+            "script_name": "TD_Delhi_Tenders.py",
+            "display_name": "TD_DELHI",
+            "enabled": true,
+            "priority": "medium",
+            "category": "state"
+        },
+        {
+            "order": 24,
+            "script_name": "TD_GEMIND_Tenders.py",
+            "display_name": "TD_GEMIND",
+            "enabled": true,
+            "priority": "medium",
+            "category": "government"
+        },
+        {
+            "order": 25,
+            "script_name": "TD_COALIND_Tenders.py",
+            "display_name": "TD_COALIND",
+            "enabled": true,
+            "priority": "medium",
+            "category": "government"
+        },
+        {
+            "order": 26,
+            "script_name": "TD_DEFPROC_Tenders.py",
+            "display_name": "TD_DEFPROC",
+            "enabled": true,
+            "priority": "medium",
+            "category": "government"
+        },
+        {
+            "order": 27,
+            "script_name": "TD_Uttarakhand1_Tenders.py",
+            "display_name": "TD_UKIND",
+            "enabled": true,
+            "priority": "medium",
+            "category": "state"
+        },
+        {
+            "order": 28,
+            "script_name": "TD_Odisha_Tenders.py",
+            "display_name": "TD_ODISHA",
+            "enabled": true,
+            "priority": "medium",
+            "category": "state"
+        },
+        {
+            "order": 29,
+            "script_name": "TD_NTPC_Tenders.py",
+            "display_name": "TD_NTPC",
+            "enabled": true,
+            "priority": "medium",
+            "category": "psu"
+        },
+        {
+            "order": 30,
+            "script_name": "TD_Chandigarh_Tenders.py",
+            "display_name": "TD_Chandigarh",
+            "enabled": true,
+            "priority": "low",
+            "category": "ut"
+        },
+        {
+            "order": 31,
+            "script_name": "TD_Pondicherry_Tenders.py",
+            "display_name": "TD_PUDUCHERRY",
+            "enabled": true,
+            "priority": "low",
+            "category": "ut"
+        },
+        {
+            "order": 32,
+            "script_name": "TD_Goa_Tenders.py",
+            "display_name": "TD_Goa",
+            "enabled": true,
+            "priority": "low",
+            "category": "state"
+        },
+        {
+            "order": 33,
+            "script_name": "TD_Ladakh_Tenders.py",
+            "display_name": "TD_LADAKH",
+            "enabled": true,
+            "priority": "low",
+            "category": "ut"
+        },
+        {
+            "order": 34,
+            "script_name": "TD_Tripura_Tenders.py",
+            "display_name": "TD_TRIPURA",
+            "enabled": true,
+            "priority": "low",
+            "category": "state"
+        },
+        {
+            "order": 35,
+            "script_name": "TD_Sikkim_Tenders.py",
+            "display_name": "TD_SIKKIM",
+            "enabled": true,
+            "priority": "low",
+            "category": "state"
+        },
+        {
+            "order": 36,
+            "script_name": "TD_Assam_Tenders.py",
+            "display_name": "TD_Assam",
+            "enabled": true,
+            "priority": "low",
+            "category": "state"
+        },
+        {
+            "order": 37,
+            "script_name": "TD_ArunachalPradesh_Tenders.py",
+            "display_name": "TD_ArunchalPradesh",
+            "enabled": true,
+            "priority": "low",
+            "category": "state"
+        },
+        {
+            "order": 38,
+            "script_name": "TD_Meghalaya_Tenders.py",
+            "display_name": "TD_MEGHALAYA",
+            "enabled": true,
+            "priority": "low",
+            "category": "state"
+        },
+        {
+            "order": 39,
+            "script_name": "TD_Mizoram_Tenders.py",
+            "display_name": "TD_MIZORAM",
+            "enabled": true,
+            "priority": "low",
+            "category": "state"
+        },
+        {
+            "order": 40,
+            "script_name": "TD_Manipur_Tenders.py",
+            "display_name": "TD_MANIPUR",
+            "enabled": true,
+            "priority": "low",
+            "category": "state"
+        },
+        {
+            "order": 41,
+            "script_name": "TD_Nagaland_Tenders.py",
+            "display_name": "TD_Nagaland",
+            "enabled": true,
+            "priority": "low",
+            "category": "state"
+        },
+        {
+            "order": 42,
+            "script_name": "TD_Lakshadweep_Tenders.py",
+            "display_name": "TD_LAKSHADWEEP",
+            "enabled": true,
+            "priority": "low",
+            "category": "ut"
+        },
+        {
+            "order": 43,
+            "script_name": "TD_AndamanNicobar_Tenders.py",
+            "display_name": "TD_Andamannicobar",
+            "enabled": true,
+            "priority": "low",
+            "category": "ut"
+        },
+
+
+        {
+            "order": 44,
+            "script_name": "TD_Amns_IN.py",
+            "display_name": "TD_Amns_IN",
+            "enabled": true,
+            "priority": "low",
+            "category": "ut"
+        },
+        {
+            "order": 45,
+            "script_name": "TD_DamanDiu_Tenders.py",
+            "display_name": "TD_DamanDiu",
+            "enabled": true,
+            "priority": "low",
+            "category": "ut"
+        },
+        {
+            "order": 46,
+            "script_name": "TD_Daman&Diu_Tenders.py",
+            "display_name": "TD_DamanDiu_Alt",
+            "enabled": true,
+            "priority": "low",
+            "category": "ut"
+        },
+        {
+            "order": 47,
+            "script_name": "TD_DadraNagarHaveli_Tenders.py",
+            "display_name": "TD_DNH",
+            "enabled": true,
+            "priority": "low",
+            "category": "ut"
+        },
+        {
+            "order": 48,
+            "script_name": "TD_Dadra&NagarHaveli_Tenders.py",
+            "display_name": "TD_DNH_Alt",
+            "enabled": true,
+            "priority": "low",
+            "category": "ut"
+        },
+        {
+            "order": 49,
+            "script_name": "TD_BHEL_Tenders.py",
+            "display_name": "TD_BHEL",
+            "enabled": true,
+            "priority": "medium",
+            "category": "psu"
+        },
+        {
+            "order": 50,
+            "script_name": "TD_INDOIL_Tenders.py",
+            "display_name": "TD_IOCL",
+            "enabled": true,
+            "priority": "medium",
+            "category": "psu"
+        },
+        {
+            "order": 51,
+            "script_name": "TD_PMGSY_Tenders.py",
+            "display_name": "TD_PMGSY",
+            "enabled": true,
+            "priority": "medium",
+            "category": "government"
+        },
+        {
+            "order": 52,
+            "script_name": "TD_MDSL_Tenders.py",
+            "display_name": "TD_MDSL",
+            "enabled": true,
+            "priority": "low",
+            "category": "psu"
+        },
+        {
+            "order": 53,
+            "script_name": "TD_MDNL_Tenders.py",
+            "display_name": "TD_MDNL",
+            "enabled": true,
+            "priority": "low",
+            "category": "psu"
+        },
+        {
+            "order": 54,
+            "script_name": "TD_GS_Tenders.py",
+            "display_name": "TD_GS",
+            "enabled": true,
+            "priority": "low",
+            "category": "psu"
+        },
+        {
+            "order": 55,
+            "script_name": "TD_BEL_Tenders.py",
+            "display_name": "TD_BEL",
+            "enabled": true,
+            "priority": "low",
+            "category": "psu"
+        },
+        {
+            "order": 56,
+            "script_name": "TD_CPCL_Tenders.py",
+            "display_name": "TD_CPCL",
+            "enabled": true,
+            "priority": "low",
+            "category": "psu"
+        },
+        {
+            "order": 57,
+            "script_name": "TD_HSL_Tenders.py",
+            "display_name": "TD_HSL",
+            "enabled": true,
+            "priority": "low",
+            "category": "psu"
+        },
+        {
+            "order": 58,
+            "script_name": "TD_GRSEL_Tenders.py",
+            "display_name": "TD_GRSE",
+            "enabled": true,
+            "priority": "low",
+            "category": "psu"
+        },
+        {
+            "order": 59,
+            "script_name": "TD_Bidplus_gem.py",
+            "display_name": "TD_Bidplus_gem",
+            "enabled": true,
+            "priority": "low",
+            "category": "misc"
+        },
+        {
+            "order": 60,
+            "script_name": "TD_BidnextRail_IN.py",
+            "display_name": "TD_BidnextRail_IN",
+            "enabled": true,
+            "priority": "low",
+            "category": "misc"
+        },
+        {
+            "order": 61,
+            "script_name": "TD_CHATTENDERS_IND.py",
+            "display_name": "TD_CHATTENDERS_IND",
+            "enabled": true,
+            "priority": "low",
+            "category": "misc"
+        },
+        {
+            "order": 62,
+            "script_name": "TD_bkeauctions_IN.py",
+            "display_name": "TD_bkeauctions_IN",
+            "enabled": true,
+            "priority": "low",
+            "category": "auction"
+        },
+        {
+            "order": 63,
+            "script_name": "TD_bkeauctions_IND.py",
+            "display_name": "TD_bkeauctions_IND",
+            "enabled": true,
+            "priority": "low",
+            "category": "auction"
+        },
+        {
+            "order": 64,
+            "script_name": "TD_Canbk.py",
+            "display_name": "TD_Canbk",
+            "enabled": true,
+            "priority": "low",
+            "category": "bank"
+        },
+        {
+            "order": 65,
+            "script_name": "TD_Sbibk.py",
+            "display_name": "TD_Sbibk",
+            "enabled": true,
+            "priority": "low",
+            "category": "bank"
+        },
+        {
+            "order": 66,
+            "script_name": "TD_Cenbkin.py",
+            "display_name": "TD_Cenbkin",
+            "enabled": true,
+            "priority": "low",
+            "category": "bank"
+        },
+        {
+            "order": 67,
+            "script_name": "TD_CCL_IN.py",
+            "display_name": "TD_CCL_IN",
+            "enabled": true,
+            "priority": "low",
+            "category": "misc"
+        },
+        {
+            "order": 68,
+            "script_name": "TD_CPWD_IN.py",
+            "display_name": "TD_CPWD_IN",
+            "enabled": true,
+            "priority": "low",
+            "category": "government"
+        },
+        {
+            "order": 69,
+            "script_name": "TD_CSPDCL_CG.py",
+            "display_name": "TD_CSPDCL_CG",
+            "enabled": true,
+            "priority": "low",
+            "category": "power"
+        },
+        {
+            "order": 70,
+            "script_name": "TD_ESIC.py",
+            "display_name": "TD_ESIC",
+            "enabled": true,
+            "priority": "low",
+            "category": "government"
+        },
+        {
+            "order": 71,
+            "script_name": "TD_GUVNL_GJ.py",
+            "display_name": "TD_GUVNL_GJ",
+            "enabled": true,
+            "priority": "low",
+            "category": "power"
+        },
+        {
+            "order": 72,
+            "script_name": "TD_HYPHED.py",
+            "display_name": "TD_HYPHED",
+            "enabled": true,
+            "priority": "low",
+            "category": "misc"
+        },
+        {
+            "order": 73,
+            "script_name": "TD_NFL_IN.py",
+            "display_name": "TD_NFL_IN",
+            "enabled": true,
+            "priority": "low",
+            "category": "psu"
+        },
+        {
+            "order": 74,
+            "script_name": "TD_NprocureGJ.py",
+            "display_name": "TD_NprocureGJ",
+            "enabled": true,
+            "priority": "low",
+            "category": "state"
+        },
+        {
+            "order": 75,
+            "script_name": "TD_Telangana.py",
+            "display_name": "TD_Telangana",
+            "enabled": true,
+            "priority": "low",
+            "category": "state"
+        },
+        {
+            "order": 76,
+            "script_name": "TD_VMC_GJ.py",
+            "display_name": "TD_VMC_GJ",
+            "enabled": true,
+            "priority": "low",
+            "category": "misc"
+        },
+        {
+            "order": 77,
+            "script_name": "TD_KarnatakaTenders_IND.py",
+            "display_name": "TD_Karnataka",
+            "enabled": true,
+            "priority": "medium",
+            "category": "state"
+        },
+        {
+            "order": 78,
+            "script_name": "TD_GCPPP_Tenders_updated.py",
+            "display_name": "TD_GCPPP_Updated",
+            "enabled": false,
+            "priority": "low",
+            "category": "cppp",
+            "note": "Alternative version - disabled by default"
+        }
+    ]
+}

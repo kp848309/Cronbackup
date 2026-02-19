@@ -1,0 +1,294 @@
+import time
+import warnings
+import logging
+
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.common.keys import Keys
+from selenium.webdriver.support import expected_conditions as EC
+
+import sys
+import os
+
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+
+from bidsinfoglobal import bigclass, functions as fn, output_json, logs, config
+
+
+# Setting the URL and Web URL name for Contract Awards data
+URL = "%%URL%%"
+WEB_URL_NAME = "%%WEB_URL_NAME%%"  # Format if necessary
+SCRIPT_NAME = "CA_" + WEB_URL_NAME
+
+# Configuring date formats for data processing
+EXISTING_DATE_FORMAT = '%d/%m/%Y'  # Replace with the date format in the website
+EXISTING_DATETIME_FORMAT = '%d/%m/%Y %H:%M:%S'  # Replace with the datetime format in the website
+START_DAYS_AGO = 1  # Start range for data filtering (in days)
+END_DAYS_AGO = 0  # End range for data filtering (in days)
+
+# Initializing logger with script name
+logger = logs.Logging(SCRIPT_NAME)
+
+
+class Scraper:
+    def __init__(self):
+        # Initializing counters for tracking scraped items and pages parsed
+        self.total_scraped = 0
+        self.pages_parsed = 0
+        self.done = False
+        self.logger = logger
+
+        # Ignoring all warnings from modules
+        warnings.filterwarnings("ignore", category=FutureWarning)
+
+        # Suppress all logs below ERROR level
+        logging.basicConfig(level=logging.ERROR)
+
+        # Initializing JSON saver to store scraped data
+        self.json_saver = output_json.DataSaver(SCRIPT_NAME, fields=config.CA_FIELDS)
+
+        try:
+            self.main()
+        except Exception as e:
+            self.logger.log(message=f"Exception while running script.",
+                            category='ERROR', exception=e)
+
+        # Save any unsaved data to json after completion of the scraping process
+        self.json_saver.save_to_json()
+        self.logger.log(f"All data stored as JSON.",
+                        category='INFO')
+
+    def main(self, start_page=1, retries=3):
+        # Initializing Chrome driver with specified options
+        try:
+            self.driver = fn.init_chrome_driver(options_list=['--incognito', '--headless'])  # Adjust the options as per script requirements
+            self.logger.log(message=f"Initialized chromedriver.",
+                            category='INFO')
+        except Exception as e:
+            self.logger.log(message="Chromedriver could not be initialized. TERMINATING SCRIPT.",
+                            category='CRITICAL', exception=e)
+
+        # Loading target website in browser
+        try:
+            fn.load_page(self.driver, url=URL)
+            self.logger.log(message=f"Webpage loaded successfully.",
+                            category='INFO')
+        except Exception as e:
+            self.logger.log(message="Page could not be loaded. TERMINATING SCRIPT.",
+                            category='CRITICAL', exception=e)
+
+        # Maximizing browser window for better visibility during debugging
+        self.driver.maximize_window()
+
+        # Adding filters if applicable
+        self.add_filters()
+
+        # Parsing table data from the loaded page
+        self.pages_parsed = start_page - 1
+        if start_page > 1:
+            self.logger.log(message=f'Navigating to page {start_page} for scraping',
+                            category='INFO')
+
+        for i in range(self.pages_parsed):
+            self.goto_next_page()
+
+        while not self.done:
+            try:
+                # Parsing table data in the website
+                self.parse_table()
+                if self.pages_parsed >= start_page:
+                    retries = 3
+                self.goto_next_page()
+            except Exception as e:
+                self.logger.log(message="Error parsing table data.",
+                                category='ERROR', exception=e)
+                if retries > 0:
+                    # Rebooting the webdriver and trying again
+                    self.logger.log(message='Rebooting chromedriver...',
+                                    category='INFO')
+                    self.driver.quit()
+                    self.main(start_page=self.pages_parsed + 1, retries=retries - 1)
+                else:
+                    self.logger.log(message="Ran out of retries. TERMINATING SCRIPT.",
+                                    category='CRITICAL', exception=e)
+
+        # Closing browser if it is open
+        if self.driver.session_id:
+            self.driver.quit()
+
+    def add_filters(self):
+        # Placeholder for any filter functions to narrow down data
+        pass
+
+    def parse_table(self):
+        MAX_RETRIES = 2  # Maximum retry attempts if an error occurs
+        row_index = 1  # Row counter for table rows
+        retries = MAX_RETRIES
+
+        # Collecting all rows to get a count of the number of rows
+        table_rows = WebDriverWait(self.driver, timeout=10).until(
+            EC.presence_of_all_elements_located((By.XPATH, '/html/body//div/table/tbody/tr'))  # Replace with appropriate XPATH
+        )
+
+        # Parsing through all rows in the current page
+        while row_index <= len(table_rows):
+            try:
+                table_row = WebDriverWait(self.driver, timeout=3).until(
+                    EC.presence_of_element_located((By.XPATH, f'/html/body//div/table/tbody/tr[{row_index}]')) # Replace with appropriate XPATH
+                )
+                self.logger.log(message=f'Parsing document {row_index} of page {self.pages_parsed + 1}.',
+                                category='INFO')
+
+                # Initializing an instance of the contract awards object
+                self.ca = bigclass.ContractAwards(WEB_URL_NAME)
+                self.ca.data['awards_published_date'] = fn.get_dwt()
+                self.set_static_values()
+
+                # Collecting published date data from the table
+                try:
+                    # This block assumes that published date is present in the table.
+                    # If not, relocate this block to wherever necessary
+                    published_date = table_row.find_element(By.XPATH, 'REL-XPATH-FOR-ELEMENT').text  # Replace XPATH and field_names according to website
+                    self.ca.data['original_awards_publish_date'] = fn.format_date(published_date, EXISTING_DATE_FORMAT)
+                    self.logger.log(message=f'Successfully scraped original_awards_publish_date field.',
+                                    category='DEBUG')
+                except:
+                    self.logger.log(message=f'Successfully scraped original_awards_publish_date field.',
+                                    category='DEBUG')
+                    row_index += 1
+                    retries = MAX_RETRIES
+                    continue
+
+                # Verifying if the published date is within the date threshold
+                date_threshold = fn.is_date_within_threshold(self.ca.data['original_awards_publish_date'],
+                                                             start_days_ago=START_DAYS_AGO, end_days_ago=END_DAYS_AGO)
+
+                # Threshold conditions when the data is sorted according to published date (by latest first)
+                if date_threshold == 1:
+                    row_index += 1
+                    retries = MAX_RETRIES
+                    continue
+                elif date_threshold == -1:
+                    self.done = True
+                    return
+
+                # Attempt to scrape each required field in the row
+                try:
+                    self.ca.data['field_name'] = table_row.find_element(By.XPATH, 'REL-XPATH-FOR-ELEMENT')  # Replace XPATH and field_names according to website
+                    self.logger.log(message=f'Successfully scraped \'field_name\' field.',
+                                    category='DEBUG')
+                except:
+                    self.logger.log(message=f'Error scraping \'field_name\' field.',
+                                    category='ERROR')
+
+                link_anchor = table_row.find_element(By.XPATH, 'REL-XPATH-FOR-DOCUMENT-LINK')  # Replace XPATH according to website
+
+                # Parsing the document with one retry
+                try:
+                    # Opening the link in a new tab
+                    link_anchor.send_keys(Keys.CONTROL + Keys.RETURN)
+                    self.goto_tab(1)
+                    self.parse_doc()
+                except Exception as e:
+                    self.logger.log("Error parsing document. Retrying again.",
+                                    category="ERROR", exception=e)
+                    self.goto_tab(0)
+                    self.clear_extra_tabs()
+                    try:
+                        # Opening the link in a new tab
+                        link_anchor.send_keys(Keys.CONTROL + Keys.RETURN)
+                        self.goto_tab(1)
+                        self.parse_doc()
+                    except Exception as e:
+                        self.logger.log("Cannot parse document. Moving on to the next one.",
+                                        category="ERROR", exception=e)
+
+                # Defaulting to the first tab and clearing any extra tabs
+                self.goto_tab(0)
+                self.clear_extra_tabs()
+
+                row_index += 1
+                retries = MAX_RETRIES
+            except Exception as e:
+                if retries == 0:
+                    self.logger.log(
+                        message=f"Ran out of retries. Table data isn't loading. TERMINATING SCRIPT.",
+                        category='CRITICAL', exception=e)
+                    return
+                else:
+                    self.logger.log(
+                        message=f"Error occurred while parsing table (row={row_index}). Moving on to the next one.",
+                        category='ERROR', exception=e)
+                    retries -= 1
+                    row_index += 1
+                    time.sleep(3)
+
+    def set_static_values(self):
+        # Filling in static fields
+        self.ca.data['field_name'] = "Value"
+
+    def goto_next_page(self):
+        next_page_button = WebDriverWait(self.driver, timeout=5).until(
+            EC.presence_of_element_located((By.XPATH, 'ABS-XPATH-FOR-NEXT-PAGE-BUTTON'))
+        )
+
+        if next_page_button.get_attribute('disabled') == 'True':
+            self.done = True
+
+        self.driver.execute_script("arguments[0].click();", next_page_button)
+        time.sleep(0.5)
+
+    def goto_tab(self, n):
+        self.driver.switch_to.window(self.driver.window_handles[n])
+
+    def clear_extra_tabs(self):
+        for tab in self.driver.window_handles[1:]:
+            self.driver.switch_to.window(tab)
+            self.driver.close()
+        self.driver.switch_to.window(self.driver.window_handles[0])
+
+    def parse_doc(self):
+        # Waiting for document element to load before parsing
+        WebDriverWait(self.driver, timeout=5).until(
+            EC.presence_of_element_located((By.XPATH, 'ABS-XPATH-FOR-ELEMENT'))  # Replace XPATH and field_names according to website
+        )
+
+        # Scraping fields from document
+        try:
+            self.ca.data['field_name'] = self.driver.find_element(By.XPATH, 'ABS-XPATH-FOR-ELEMENT')  # Replace XPATH and field_names according to website
+            self.logger.log(message=f'Successfully scraped \'field_name\' field.',
+                            category='DEBUG')
+        except:
+            self.logger.log(message=f'Error scraping \'field_name\' field.',
+                            category='ERROR')
+
+        # Cleaning & Adding data to be saved
+        self.clean_data()
+        self.json_saver.update(self.ca.data)
+        self.logger.log(message=f'Document data added to csv.',
+                        category='INFO')
+
+        self.total_scraped += 1
+        self.logger.log(message=f"Documents scraped in this session: {self.total_scraped}. Current Page: {self.pages_parsed + 1}",
+                        category='INFO')
+
+    def clean_data(self):
+        # Cleaning data and additional formatting
+        try:
+            # Replace or add fillers and fields to be translated according to website
+            self.ca.cleanup(filler='', translate_fields=['org_name', 'org_address', 'title', 'contact_person',
+                                                         'project_location', 'contractor_details', 'description'])
+
+            self.logger.log(message=f'Successfully cleaned and formatted document fields.',
+                            category='DEBUG')
+        except Exception as e:
+            self.logger.log(message=f'Error cleaning up the document fields.',
+                            category='ERROR', exception=e)
+
+
+if __name__ == '__main__':
+    try:
+        Scraper()
+    except Exception as e:
+        logger.log(message="Error while running script.",
+                   category='ERROR', exception=e)
